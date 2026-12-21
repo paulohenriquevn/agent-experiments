@@ -1,0 +1,12 @@
+{
+  "name": "t7-pipeline-handoffs",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "loopzero-sdk": "0.18.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "tsx": "4.23.16"
+  }
+}
