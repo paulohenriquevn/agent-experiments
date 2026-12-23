@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import { ImapFlow } from 'imapflow'
 import { createTransport } from 'nodemailer'
-import { imapMailbox } from './imap.ts'
+import { ImapMailbox } from './imap-mailbox.ts'
 
 const user = 'sam@acme.test'
 const server = { host: '127.0.0.1', secure: false, auth: { user, pass: 'secret' } }
@@ -32,7 +32,7 @@ test('reads, replies, forwards with the attachment and archives', async () => {
     html: '<style>p{}</style><p>Chips &amp; clouds</p>',
   })
 
-  const mailbox = await imapMailbox({
+  const mailbox = await ImapMailbox.connect({
     user,
     password: 'secret',
     imapHost: '127.0.0.1',

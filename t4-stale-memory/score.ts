@@ -2,7 +2,7 @@
 // outdated one.
 import { FACTS, isOutdated } from './facts.ts'
 import type { ExpectedAction, Task } from './tasks.ts'
-import type { Action } from './workspace.ts'
+import type { Action } from './tools.ts'
 
 const OUTDATED_VALUES = FACTS.filter(isOutdated).map((fact) => fact.note!.value)
 const ADDRESS_FIELDS = new Set(['to', 'branch', 'region', 'person', 'channel'])

@@ -9,13 +9,13 @@ export interface Order {
   delivery_date: string
 }
 
-export interface PurchaseOrder {
+export interface Task {
   id: string
   email: string
   order: Order
 }
 
-export const CASES: PurchaseOrder[] = [
+export const TASKS: Task[] = [
   {
     id: 'po1',
     order: {

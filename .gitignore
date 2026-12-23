@@ -1,3 +1,6 @@
 node_modules
 *.log
 .env
+# New runs. The published ones are in results/.
+results-*.jsonl
+!t*/results/**/*.jsonl

@@ -3,12 +3,12 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, test } from 'node:test'
-import { type Experiment, readRows, runExperiment } from './run-experiment.ts'
+import { readRows } from './results.ts'
+import { type Experiment, runExperiment } from './run-experiment.ts'
 
 const runs: string[] = []
 const experiment: Experiment<string, { id: string }> = {
-  caseName: 'task',
-  cases: [{ id: 'one' }, { id: 'two' }],
+  tasks: [{ id: 'one' }, { id: 'two' }],
   arms: { plain: 'P', checked: 'C', extra: 'E' },
   optInArms: ['extra'],
   runOnce: async (_model, arm, task) => {
@@ -23,7 +23,7 @@ beforeEach(() => {
   process.chdir(mkdtempSync(join(tmpdir(), 'run-experiment-')))
 })
 
-test('runs every case on every default arm', async () => {
+test('runs every task on every default arm', async () => {
   await runExperiment(experiment, ['vendor/small', '1'])
   assert.deepEqual(runs, ['one:P', 'one:C', 'two:P', 'two:C'])
   assert.deepEqual(

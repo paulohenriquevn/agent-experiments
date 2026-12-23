@@ -1,7 +1,7 @@
 // The scoring code has to give every published run the score that was published.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { publishedRows } from '../lab/published-results.ts'
+import { publishedRows } from '../lab/results.ts'
 import type { ToolCall } from '../lab/tool-calls.ts'
 import { TASKS } from './tasks.ts'
 

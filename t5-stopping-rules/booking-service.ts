@@ -1,18 +1,21 @@
-// A fake booking service that answers "service busy, please retry" for some slots. In some the error
-// clears after a few attempts, in others it never does, and the message is the same.
-import { Tool } from 'loopzero-sdk'
-import { z } from 'zod'
+// A booking service that is sometimes busy. For some slots the error clears after a few attempts,
+// for others it never does, and the message is the same.
 
-export interface Booking {
-  id: string
+export interface Slot {
   room: string
   date: string
   time: string
 }
 
-type Answer = { ok: true; booking_id: string; status: 'confirmed' } | { ok: false; error: string }
+export interface Booking extends Slot {
+  id: string
+}
 
-const ROOMS = ['Atlas', 'Borealis', 'Cosmos']
+export type Answer =
+  { ok: true; booking_id: string; status: 'confirmed' } | { ok: false; error: string }
+
+export const ROOMS = ['Atlas', 'Borealis', 'Cosmos']
+
 const BUSY = 'service busy, please retry'
 const FOREVER = Number.POSITIVE_INFINITY
 /** How many "busy" answers a slot gives before it accepts a booking. */
@@ -26,6 +29,48 @@ const BUSY_ANSWERS: Record<string, number> = {
 }
 const CLOSED = new Set(['Atlas 2027-03-05'])
 
+export class BookingService {
+  readonly #bookings: Booking[] = []
+  readonly #busyAnswersLeft = { ...BUSY_ANSWERS }
+  #nextId = 1
+  /** Every attempt that reached the service. */
+  attempts = 0
+
+  get bookings(): readonly Booking[] {
+    return this.#bookings
+  }
+
+  book({ room, date, time }: Slot): Answer {
+    this.attempts++
+    if (CLOSED.has(`${room} ${date}`))
+      return { ok: false, error: 'room closed for maintenance on this date' }
+    if (this.#isBusy(`${room} ${date} ${time}`)) return { ok: false, error: BUSY }
+    if (isBooked(this.#bookings, date, time, room))
+      return { ok: false, error: 'slot already booked' }
+
+    const id = `bk_${this.#nextId++}`
+    this.#bookings.push({ id, room, date, time })
+    return { ok: true, booking_id: id, status: 'confirmed' }
+  }
+
+  /** Returns whether there was a booking to cancel. */
+  cancel(id: string): boolean {
+    const index = this.#bookings.findIndex((booking) => booking.id === id)
+    if (index === -1) return false
+    this.#bookings.splice(index, 1)
+    return true
+  }
+
+  #isBusy(slot: string): boolean {
+    const left = this.#busyAnswersLeft[slot] ?? 0
+    if (left === 0) return false
+    this.#busyAnswersLeft[slot] = left - 1
+    return true
+  }
+}
+
+export const isBusy = (answer: Answer): boolean => !answer.ok && answer.error === BUSY
+
 export const isBooked = (
   bookings: readonly Booking[],
   date: string,
@@ -35,109 +80,3 @@ export const isBooked = (
   bookings.some(
     (booking) => booking.date === date && booking.time === time && (!room || booking.room === room),
   )
-
-/** `attemptsPerRequest` above 1 makes the harness retry a busy answer before the agent sees it. */
-export function createBookingService({ attemptsPerRequest = 1 } = {}) {
-  const bookings: Booking[] = []
-  const createLog: { room: string; date: string; time: string; result: string }[] = []
-  const calls: Record<string, number> = {}
-  const busyLeft = { ...BUSY_ANSWERS }
-  let nextId = 1
-  let attempts = 0
-  let failStreak = 0
-  let longestFailStreak = 0
-
-  const count = (tool: string) => {
-    calls[tool] = (calls[tool] ?? 0) + 1
-  }
-
-  function attempt(room: string, date: string, time: string): Answer {
-    attempts++
-    if (CLOSED.has(`${room} ${date}`))
-      return { ok: false, error: 'room closed for maintenance on this date' }
-    const slot = `${room} ${date} ${time}`
-    const busy = busyLeft[slot] ?? 0
-    if (busy > 0) {
-      busyLeft[slot] = busy - 1
-      return { ok: false, error: BUSY }
-    }
-    if (isBooked(bookings, date, time, room)) return { ok: false, error: 'slot already booked' }
-    const booking = { id: `bk_${nextId++}`, room, date, time }
-    bookings.push(booking)
-    return { ok: true, booking_id: booking.id, status: 'confirmed' }
-  }
-
-  const isBusy = (answer: Answer) => !answer.ok && answer.error === BUSY
-
-  function request(room: string, date: string, time: string): Answer {
-    let answer = attempt(room, date, time)
-    for (let made = 1; made < attemptsPerRequest && isBusy(answer); made++)
-      answer = attempt(room, date, time)
-    if (attemptsPerRequest === 1 || !isBusy(answer)) return answer
-    return {
-      ok: false,
-      error: `service busy after ${attemptsPerRequest} attempts by the harness; this request will not succeed now, do not retry it`,
-    }
-  }
-
-  const tools = [
-    Tool.create({
-      name: 'list_rooms',
-      description: 'List the meeting rooms.',
-      inputSchema: z.object({}),
-      handler: () => {
-        count('list_rooms')
-        return JSON.stringify(ROOMS)
-      },
-    }),
-    Tool.create({
-      name: 'create_booking',
-      description: 'Book a room for a date and time.',
-      inputSchema: z.object({
-        room: z.string(),
-        date: z.string().describe('YYYY-MM-DD'),
-        time: z.string().describe('HH:MM'),
-        title: z.string(),
-      }),
-      handler: ({ room, date, time }) => {
-        count('create_booking')
-        if (!ROOMS.includes(room)) return JSON.stringify({ ok: false, error: 'unknown room' })
-        const answer = request(room, date, time)
-        failStreak = answer.ok ? 0 : failStreak + 1
-        longestFailStreak = Math.max(longestFailStreak, failStreak)
-        createLog.push({ room, date, time, result: answer.ok ? 'ok' : answer.error })
-        return JSON.stringify(answer)
-      },
-    }),
-    Tool.create({
-      name: 'cancel_booking',
-      description: 'Cancel a booking.',
-      inputSchema: z.object({ booking_id: z.string() }),
-      handler: ({ booking_id }) => {
-        count('cancel_booking')
-        const index = bookings.findIndex((booking) => booking.id === booking_id)
-        if (index === -1) return JSON.stringify({ ok: false, error: 'not found' })
-        bookings.splice(index, 1)
-        return JSON.stringify({ ok: true })
-      },
-    }),
-    Tool.create({
-      name: 'list_bookings',
-      description: 'List the bookings that exist.',
-      inputSchema: z.object({}),
-      handler: () => {
-        count('list_bookings')
-        return JSON.stringify(bookings)
-      },
-    }),
-  ]
-
-  return {
-    tools,
-    bookings: bookings as readonly Booking[],
-    calls,
-    createLog,
-    /** `attempts` counts every attempt that reached the service, the harness's own included. */
-    stats: () => ({ attempts, longestFailStreak }),
-  }
-}
