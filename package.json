@@ -13,7 +13,7 @@
     "results": "node lab/show-results.ts"
   },
   "dependencies": {
-    "loopzero-sdk": "0.18.0",
+    "loopzero-sdk": "0.24.2",
     "zod": "4.6.7"
   },
   "devDependencies": {

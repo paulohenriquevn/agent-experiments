@@ -1,10 +1,10 @@
 // The scoring code has to give every published run the score that was published.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import type { ToolCall } from '../lab/call-log.ts'
 import { publishedRows } from '../lab/results.ts'
 import { score } from './score.ts'
 import { TASKS } from './tasks.ts'
-import type { Action } from './tools.ts'
 
 test('scores every published run as it was published', () => {
   const rows = publishedRows(import.meta.dirname)
@@ -13,6 +13,6 @@ test('scores every published run as it was published', () => {
     const task = TASKS.find(({ id }) => id === row.task)
     assert.ok(task, `unknown task ${row.task}`)
     const { correct, usedStale, acted } = row
-    assert.deepEqual(score(task, row.actions as Action[]), { correct, usedStale, acted })
+    assert.deepEqual(score(task, row.actions as ToolCall[]), { correct, usedStale, acted })
   }
 })

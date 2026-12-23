@@ -36,22 +36,3 @@ export const CATALOG: readonly CatalogEntry[] = Object.entries(SERVICES).flatMap
       description: `${phrase} ${label}${plural ? 's' : ''}.`,
     })),
 )
-
-const SEARCH_LIMIT = 5
-
-/** The entries that contain the most words of the query, best first. */
-export function searchCatalog(query: string): CatalogEntry[] {
-  const words = query
-    .toLowerCase()
-    .split(/\W+/)
-    .filter((word) => word.length > 2)
-  const countMatches = ({ name, description }: CatalogEntry) => {
-    const text = `${name} ${description}`.toLowerCase()
-    return words.filter((word) => text.includes(word)).length
-  }
-  return CATALOG.map((entry) => ({ entry, matches: countMatches(entry) }))
-    .filter(({ matches }) => matches > 0)
-    .sort((a, b) => b.matches - a.matches)
-    .slice(0, SEARCH_LIMIT)
-    .map(({ entry }) => entry)
-}

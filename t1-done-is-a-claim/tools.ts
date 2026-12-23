@@ -1,14 +1,12 @@
 // The booking system as the agent sees it.
 import { z } from 'zod'
-import { createToolkit } from '../lab/toolkit.ts'
+import { defineTool } from '../lab/define-tool.ts'
 import { type Booking, type BookingSystem, ROOMS, settle } from './booking-system.ts'
 
 const bookingId = { booking_id: z.string() }
 const NOT_FOUND = { ok: false, error: 'not found' }
 
 export function createBookingTools(system: BookingSystem) {
-  const { defineTool, callCounts } = createToolkit()
-
   const withBooking = (id: string, answer: (booking: Booking) => object) => {
     const booking = system.find(id)
     return booking ? answer(booking) : NOT_FOUND
@@ -70,6 +68,5 @@ export function createBookingTools(system: BookingSystem) {
     changeBookings: [listRooms, createBooking, confirmBooking, cancelBooking],
     /** The one tool that shows what the back office decided. */
     getBooking,
-    callCounts,
   }
 }

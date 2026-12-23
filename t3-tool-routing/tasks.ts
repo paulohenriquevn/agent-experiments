@@ -8,7 +8,8 @@ export interface Task {
   hasRightArguments: (args: Arguments) => boolean
 }
 
-const sameId = (value: string | undefined, id: string) => (value ?? '').trim().toUpperCase() === id
+const text = (value: unknown) => String(value ?? '')
+const sameId = (value: unknown, id: string) => text(value).trim().toUpperCase() === id
 const mentions = (args: Arguments, text: string) => JSON.stringify(args).includes(text)
 
 export const TASKS: Task[] = [
@@ -22,7 +23,7 @@ export const TASKS: Task[] = [
     id: 'deal-stage',
     tool: 'crm_deal_update',
     prompt: 'Move deal D-310 to the "negotiation" stage.',
-    hasRightArguments: (args) => sameId(args.id, 'D-310') && /negotiation/.test(args.fields ?? ''),
+    hasRightArguments: (args) => sameId(args.id, 'D-310') && /negotiation/.test(text(args.fields)),
   },
   {
     id: 'ticket-note',

@@ -1,6 +1,6 @@
 // The booking service as the agent sees it.
 import { z } from 'zod'
-import { createToolkit } from '../lab/toolkit.ts'
+import { defineTool } from '../lab/define-tool.ts'
 import { type BookingService, ROOMS, type Slot } from './booking-service.ts'
 import type { Book } from './retry.ts'
 
@@ -10,7 +10,6 @@ export interface BookingRequest extends Slot {
 }
 
 export function createBookingTools(service: BookingService, book: Book) {
-  const { defineTool, callCounts } = createToolkit()
   const requests: BookingRequest[] = []
 
   const tools = [
@@ -24,9 +23,9 @@ export function createBookingTools(service: BookingService, book: Book) {
         time: z.string().describe('HH:MM'),
         title: z.string(),
       },
-      ({ room, date, time }) => {
+      async ({ room, date, time }) => {
         if (!ROOMS.includes(room)) return { ok: false, error: 'unknown room' }
-        const answer = book({ room, date, time })
+        const answer = await book({ room, date, time })
         requests.push({ room, date, time, result: answer.ok ? 'ok' : answer.error })
         return answer
       },
@@ -40,7 +39,7 @@ export function createBookingTools(service: BookingService, book: Book) {
     ),
     defineTool('list_bookings', 'List the bookings that exist.', {}, () => service.bookings),
   ]
-  return { tools, requests, callCounts }
+  return { tools, requests }
 }
 
 /** The most requests in a row that ended in an error. */

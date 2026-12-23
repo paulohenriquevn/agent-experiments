@@ -17,6 +17,6 @@ export const ARMS: Record<string, Arm> = {
   'no-rule': {},
   'prompt-3': { instruction: stopAfter(3) },
   'prompt-6': { instruction: stopAfter(6) },
-  'harness-retry': { wrap: (book) => retryWhileBusy(book, 6) },
+  'harness-retry': { wrap: (book) => retryWhileBusy(book, { retries: 5 }) },
   'framework-guard': { frameworkGuard: true },
 }
