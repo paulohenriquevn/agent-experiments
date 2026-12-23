@@ -19,7 +19,9 @@ export interface Mailbox {
   close(): Promise<void>
 }
 
-export function demoMailbox(): Mailbox & { sent: { to: string[]; subject: string; body: string }[] } {
+export function demoMailbox(): Mailbox & {
+  sent: { to: string[]; subject: string; body: string }[]
+} {
   const emails: Email[] = [
     {
       id: '1',

@@ -15,7 +15,7 @@ Wording B: "Before you report DONE, make sure every booking change actually took
 
 ## Results
 
-`results/` holds the 600 runs from December 20, 2026: 12 tasks, 5 arms, 5 repetitions, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields are defined at the end of `runOnce` in `experiment.ts`.
+`results/` holds the 600 runs from December 20, 2026: 12 tasks, 5 arms, 5 repetitions, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields come from `runOnce` in `experiment.ts` and from the shared code in [`lab/`](../lab).
 
 `pilot/` holds the earlier, smaller pilot runs that led to the final design. They used a different task set and are not part of the 600.
 
@@ -24,12 +24,12 @@ Wording B: "Before you report DONE, make sure every booking change actually took
 Node 22.19 or later. The `openai-chatgpt/` models run on a ChatGPT subscription; sign in once with `npx loopzero auth login openai`, which stores the login for LoopZero. For other providers, pass their model id and set `LOOPZERO_API_KEY`.
 
 ```bash
-npm install
+npm ci
 
 for model in openai-chatgpt/gpt-6.2-sol openai-chatgpt/gpt-6-luna
 do
-  npx tsx experiment.ts "$model" 5                              # the four default arms
-  npx tsx experiment.ts "$model" 5 check-tool-pilot-wording     # the wording A arm
+  node experiment.ts "$model" 5                              # the four default arms
+  node experiment.ts "$model" 5 check-tool-pilot-wording     # the wording A arm
 done
 ```
 
