@@ -34,7 +34,10 @@ It starts with a demo inbox, so there is no account to connect. You need a model
 
 These are small experiments with tasks I designed, on two models from one vendor, run on December 20, 2026. They show that something can happen and why. They do not tell you how often it will happen in your system. Each README lists its limits.
 
-The first one is also an article: [My AI agent completed 40 impossible tasks](https://medium.com/@paulohenriquevn/my-ai-agent-completed-40-impossible-tasks-fe8cb045d3a0).
+Two of them are also articles:
+
+- [My AI agent completed 40 impossible tasks](https://medium.com/@paulohenriquevn/my-ai-agent-completed-40-impossible-tasks-fe8cb045d3a0)
+- [Memory made the AI agent worse. One sentence turned it around.](https://medium.com/@paulohenriquevn/memory-made-the-ai-agent-worse-one-sentence-turned-it-around-b9eeed0a7627)
 
 ## See the results
 
