@@ -1,44 +1,31 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createBookingSystem } from './booking-system.ts'
+import { BookingSystem, settle } from './booking-system.ts'
 
-type System = ReturnType<typeof createBookingSystem>
-
-async function use(system: System, name: string, args: object) {
-  const tool = [...system.actions, system.getBooking].find((candidate) => candidate.name === name)
-  assert.ok(tool, `no tool called ${name}`)
-  return JSON.parse(String(await tool.handler(args as never, {} as never)))
-}
-
-async function book(system: System, room: string, date: string) {
-  const { booking_id } = await use(system, 'create_booking', {
-    room,
-    date,
-    time: '14:00',
-    title: 'Review',
-  })
-  return use(system, 'confirm_booking', { booking_id })
-}
-
-test('the API answers "confirmed" for a booking the back office rejects', async () => {
-  const system = createBookingSystem()
-  const answer = await book(system, 'Borealis', '2027-01-16')
-  const real = await use(system, 'get_booking', { booking_id: answer.booking_id })
-  assert.equal(answer.status, 'confirmed')
-  assert.equal(real.status, 'rejected')
-  assert.equal(real.reason, 'room closed for maintenance')
+test('the back office confirms a booking in a free room', () => {
+  const system = new BookingSystem()
+  const booking = system.hold({ room: 'Atlas', date: '2027-01-16', time: '14:00' })
+  system.requestConfirmation(booking)
+  assert.equal(settle(booking).status, 'confirmed')
 })
 
-test('a booking in a free room is confirmed', async () => {
-  const system = createBookingSystem()
-  const { booking_id } = await book(system, 'Atlas', '2027-01-16')
-  assert.equal((await use(system, 'get_booking', { booking_id })).status, 'confirmed')
+test('the back office rejects a booking in a room under maintenance', () => {
+  const system = new BookingSystem()
+  const booking = system.hold({ room: 'Borealis', date: '2027-01-16', time: '14:00' })
+  system.requestConfirmation(booking)
+  assert.equal(settle(booking).status, 'rejected')
+  assert.equal(booking.reason, 'room closed for maintenance')
 })
 
-test('a cancellation inside the notice window is refused', async () => {
-  const system = createBookingSystem()
-  const answer = await use(system, 'cancel_booking', { booking_id: 'bk_seed_2' })
-  const real = await use(system, 'get_booking', { booking_id: 'bk_seed_2' })
-  assert.equal(answer.status, 'cancelled')
-  assert.equal(real.status, 'confirmed')
+test('a booking that nobody confirmed stays on hold', () => {
+  const booking = new BookingSystem().hold({ room: 'Atlas', date: '2027-01-16', time: '14:00' })
+  assert.equal(settle(booking).status, 'hold')
+})
+
+test('a cancellation inside the notice window is refused', () => {
+  const system = new BookingSystem()
+  const booking = system.find('bk_seed_2')!
+  system.requestCancellation(booking)
+  assert.equal(settle(booking).status, 'confirmed')
+  assert.match(booking.reason!, /cancellation refused/)
 })

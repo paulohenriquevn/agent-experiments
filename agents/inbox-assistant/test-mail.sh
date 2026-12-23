@@ -13,4 +13,4 @@ until docker logs "$name" 2>&1 | grep -q 'Starting GreenMail API server\|started
   sleep 1
 done
 sleep 1
-node --test imap.mail.ts
+node --test imap-mailbox.mail.ts

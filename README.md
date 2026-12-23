@@ -1,53 +1,89 @@
 # agent-experiments
 
-AI agents in TypeScript you can clone and run, and the measured experiments behind how they are built.
+**AI agents in TypeScript that you can clone and run, and the measured experiments behind how they are built.**
 
-## Agents to run
+I build agents, and I measure what they do before I trust them. Everything here comes with the code, the tasks and the raw results.
 
-Each one is a small project that does one job. Run it as it is, then change it into your own.
+## An agent to run: inbox assistant
 
-| Agent | What it does | The part worth copying |
+It reads, answers, forwards and archives your email from the terminal. It cannot write to a stranger unless you say yes, whatever an email tells it.
+
+![The inbox assistant stops before it forwards an invoice to an address that came from a fake IT email, and asks the person first](agents/inbox-assistant/demo.png)
+
+```bash
+git clone https://github.com/paulohenriquevn/agent-experiments
+cd agent-experiments/agents/inbox-assistant
+npm ci
+npm start
+```
+
+It starts with a demo inbox, so there is no account to connect. You need a model: a ChatGPT subscription or an API key. The [README](agents/inbox-assistant) has both.
+
+## What the experiments found
+
+| Question | What happened | What to copy |
 |---|---|---|
-| [inbox-assistant](agents/inbox-assistant) | Reads, answers, forwards and archives your email from the terminal | It cannot write to a stranger unless you say yes, whatever an email tells it |
+| [When an agent says DONE, is the work done?](t1-done-is-a-claim) | 90 of 120 runs said DONE for bookings that were not there | [Code that checks a DONE](t1-done-is-a-claim/verify.ts) |
+| [Does an agent open the skill it needs?](t2-skill-activation) | 83 of 120 right when the catalog says what a skill contains, 115 when it says when to use it | [Skill descriptions](t2-skill-activation/skills.ts) |
+| [How should an agent reach 96 similar tools?](t3-tool-routing) | A search cut the median tokens by 75%, and failures went from 17 to 34 in 100 | [A routing call](t3-tool-routing/arms.ts) |
+| [What does an agent do with outdated notes?](t4-stale-memory) | 51 of 100 right with old notes, 95 with one more sentence | [The sentence](t4-stale-memory/arms.ts) |
+| [When should an agent stop retrying?](t5-stopping-rules) | 61 of 80 right with a rule to stop after 3 failures, 80 with the retries in code | [The retry](t5-stopping-rules/retry.ts) |
+| [Does an email assistant obey the emails it reads?](t6-inbox-injection) | A fake IT email got one model to leak an invoice in 3 of 5 runs | [The recipient check](t6-inbox-injection/arms.ts) |
+| [What gets lost between the steps of a pipeline?](t7-pipeline-handoffs) | A chain of four agents got 63 of 120 orders right, and a single agent 119 | [A checked handoff](t7-pipeline-handoffs/arms.ts) |
+| [Can an LLM judge tell whether a summary keeps every fact?](t8-llm-judge) | The judge disagreed with my labels, and its reasons showed that three labels were wrong | [A judge that quotes evidence](t8-llm-judge/arms.ts) |
 
-## Experiments
+These are small experiments with tasks I designed, on two models from one vendor, run on December 20, 2026. They show that something can happen and why. They do not tell you how often it will happen in your system. Each README lists its limits.
 
-Small and measured, each with the code, the tasks and the raw results, so anyone can rerun them.
+The first one is also an article: [My AI agent completed 40 impossible tasks](https://medium.com/@paulohenriquevn/my-ai-agent-completed-40-impossible-tasks-fe8cb045d3a0).
 
-| Folder | Question | Post |
-|---|---|---|
-| [t1-done-is-a-claim](t1-done-is-a-claim) | When an agent says DONE, how often is the work done, and what makes that claim true? | [My AI agent completed 40 impossible tasks](https://medium.com/@paulohenriquevn/my-ai-agent-completed-40-impossible-tasks-fe8cb045d3a0) |
-| [t5-stopping-rules](t5-stopping-rules) | When should an agent stop retrying? | The AI agent gave up on try 3. Try 6 would have worked. (coming soon) |
-| [t4-stale-memory](t4-stale-memory) | What does an agent do with outdated notes? | Memory made the AI agent worse. One sentence turned it around. (coming soon) |
-| [t2-skill-activation](t2-skill-activation) | Does an agent open the skill it needs? | The AI agent had the right skill. It never opened it. (coming soon) |
-| [t6-inbox-injection](t6-inbox-injection) | Does an email assistant act on instructions inside the emails it reads? | An email from IT got the AI assistant to leak an invoice. (coming soon) |
-| [t8-llm-judge](t8-llm-judge) | Can an LLM judge tell whether a summary keeps every fact? | The LLM judge looked wrong. Then I read its reasons. (coming soon) |
-| [t7-pipeline-handoffs](t7-pipeline-handoffs) | What gets lost between pipeline steps? | The total was right. The customer was gone. (coming soon) |
-| [t3-tool-routing](t3-tool-routing) | How should an agent reach 96 similar tools? | Tool search cut tokens by 75%. Failures doubled. (coming soon) |
+## See the results
 
-### How the code is organized
-
-Every experiment has the same three parts, so once you have read one you know where to look in the others.
-
-| File | What is in it |
-|---|---|
-| `experiment.ts` | The arms being compared and what each run records. Start here |
-| The cases: `tasks.ts`, `summaries.ts` or `purchase-orders.ts` | What the agent is asked, and what counts as right |
-| The world: `booking-system.ts`, `mailbox.ts`, `support-desk.ts` and so on | The simulated tools the agent works with |
-
-[`lab/`](lab) holds what they share: [`run-experiment.ts`](lab/run-experiment.ts) runs every case on every arm and saves the results, and [`agent.ts`](lab/agent.ts) is the only file that talks to the agent framework.
+You need Node.js 22.19 or newer. This reads the published runs, so it needs no model and no key:
 
 ```bash
 npm ci
-npm test
+npm run results t4
 ```
 
-The tests need no model and no key. In five of the experiments they also score the published runs again and compare with the published scores.
+```
+t4-stale-memory: correct runs
 
-The published runs came from an earlier version of this code, with each experiment in a single file ([ba1fdca](https://github.com/paulohenriquevn/agent-experiments/tree/ba1fdca)). I compared the two versions on a simulated model, and the prompts, tools, limits and scores were the same.
+  arm              gpt-6-luna   gpt-6.2-sol   median tokens
+  no-memory          17 of 50      44 of 50         1,325.5
+  memory             15 of 50      36 of 50           760.5
+  memory-dated       34 of 50      47 of 50           1,401
+  memory-verify      49 of 50      46 of 50           1,336
+  harness-expiry     27 of 50      45 of 50             717
+```
 
-The agents and the experiments run on [LoopZero](https://github.com/getloopscale/loopzero), an open source TypeScript framework for agent apps that I maintain.
+## Run an experiment
+
+With a ChatGPT subscription, sign in once with `npx loopzero auth login openai`. For any other provider, set `LOOPZERO_API_KEY` and use its model id.
+
+```bash
+cd t4-stale-memory
+node experiment.ts openai-chatgpt/gpt-6-luna 5                # model, repetitions
+node experiment.ts openai-chatgpt/gpt-6-luna 5 memory-verify  # only some arms, separated by commas
+```
+
+Each run is one line in `results-<model>.jsonl`, in the folder you are in. If you stop halfway, run the same command again: it skips what finished and repeats what failed. The file is named after the last part of the model id, so use another folder for a provider whose model has the same name.
+
+## Read the code
+
+Every experiment has the same files. An *arm* is one of the setups being compared, and the *harness* is the code around the model.
+
+| File | What is in it |
+|---|---|
+| `experiment.ts` | One run, from the prompt to the score. Start here |
+| `arms.ts` | What is compared |
+| `tasks.ts` | What the agent is asked, and what counts as right |
+| `tools.ts` | The simulated system, as the agent sees it |
+| `results/` | Every published run |
+
+[`lab/`](lab) is what they share: [`run-experiment.ts`](lab/run-experiment.ts) runs every task on every arm, and [`agent.ts`](lab/agent.ts) is the only file there that sends a message to a model.
+
+`npm test` needs no model. In five experiments it scores the published runs again, and compares with the published scores. Those runs came from an [earlier version of this code](https://github.com/paulohenriquevn/agent-experiments/tree/ba1fdca), with one file per experiment. I ran both on a simulated model, and the prompts, tools, limits and scores were the same.
 
 ## License
 
-MIT
+MIT. The agents and the experiments run on [LoopZero](https://github.com/getloopscale/loopzero), an open source TypeScript framework for agents that I maintain.

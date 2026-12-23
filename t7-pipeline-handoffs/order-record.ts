@@ -1,7 +1,7 @@
 // The record an email has to become, and the two ways code looks at it: `recordProblems` checks what
 // any record must satisfy, `wrongFields` compares it with the known answer.
 import { z } from 'zod'
-import type { Order } from './purchase-orders.ts'
+import type { Order } from './tasks.ts'
 
 export const TAX_RATES: Record<string, number> = {
   PT: 0.23,

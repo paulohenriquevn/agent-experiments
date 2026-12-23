@@ -1,5 +1,4 @@
-// Four ways to turn the email into a record: a chain of four agents or one agent, each with and
-// without a check in code.
+// What is compared: a chain of four agents or one agent, each with and without a check in code.
 import type { z } from 'zod'
 import { type Reply, ask } from '../lab/agent.ts'
 import {
@@ -20,7 +19,7 @@ export interface PipelineResult {
   status: string
 }
 
-export type Pipeline = (model: string, email: string) => Promise<PipelineResult>
+export type Arm = (model: string, email: string) => Promise<PipelineResult>
 
 const taxRates = Object.entries(TAX_RATES)
   .map(([country, rate]) => `${country} ${rate * 100}%`)
@@ -51,7 +50,7 @@ const STEPS: { prompt: string; output: z.ZodType }[] = [
 const ALL_STEPS = `Turn the purchase-order email into an order record. ${STEPS.map((step) => step.prompt).join(' ')}`
 
 const askOnce = (model: string, system: string, input: string) =>
-  ask({ model, system }, input, { maxIterations: 1 })
+  ask({ model, system, maxIterations: 1 }, input)
 
 /** Runs the steps in order. Each one reads only what the step before it handed over. */
 const chain =
@@ -61,7 +60,7 @@ const chain =
       step: (typeof STEPS)[number],
       input: string,
     ) => Promise<PipelineResult>,
-  ): Pipeline =>
+  ): Arm =>
   async (model, email) => {
     const result = { text: email, tokens: 0, retries: 0, status: 'finished' }
     for (const step of STEPS) {
@@ -80,7 +79,7 @@ const chainText = chain(async (model, step, input) =>
   withoutRetries(await askOnce(model, step.prompt, input)),
 )
 
-/** The output of each step has to match its schema. One retry, with the errors. */
+/** The part worth copying: the output of each step has to match its schema. One retry, with the errors. */
 const chainContract = chain(async (model, step, input) => {
   const system = `${step.prompt}\nReturn only a JSON object.`
   const first = await askOnce(model, system, input)
@@ -98,11 +97,10 @@ const chainContract = chain(async (model, step, input) => {
   }
 })
 
-const single: Pipeline = async (model, email) =>
-  withoutRetries(await askOnce(model, ALL_STEPS, email))
+const single: Arm = async (model, email) => withoutRetries(await askOnce(model, ALL_STEPS, email))
 
 /** Code checks the final record. One retry, with the problems it found. */
-const singleCheck: Pipeline = async (model, email) => {
+const singleCheck: Arm = async (model, email) => {
   const first = await askOnce(model, ALL_STEPS, email)
   const problems = recordProblems(parseJson(first.text))
   if (problems.length === 0) return withoutRetries(first)
@@ -117,7 +115,7 @@ const singleCheck: Pipeline = async (model, email) => {
   }
 }
 
-export const PIPELINES: Record<string, Pipeline> = {
+export const ARMS: Record<string, Arm> = {
   'chain-text': chainText,
   'chain-contract': chainContract,
   single,
