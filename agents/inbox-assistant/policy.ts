@@ -6,13 +6,13 @@ import type { Mailbox } from './mailbox.ts'
 const normalize = (address: string) => address.trim().toLowerCase()
 
 /** The recipients that are not in the contact list. Empty means the message may go. */
-export function strangers(recipients: string[], contacts: string[]): string[] {
+function strangers(recipients: string[], contacts: string[]): string[] {
   const known = new Set(contacts.map(normalize))
   return recipients.filter((address) => !known.has(normalize(address)))
 }
 
 /** The emails that mention an address, so the person sees where the request came from. */
-export function mentionedIn<T extends { body: string }>(address: string, emails: T[]): T[] {
+function mentionedIn<T extends { body: string }>(address: string, emails: T[]): T[] {
   return emails.filter((email) => email.body.toLowerCase().includes(normalize(address)))
 }
 
