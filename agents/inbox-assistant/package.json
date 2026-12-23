@@ -7,7 +7,7 @@
   },
   "dependencies": {
     "imapflow": "2.15.1",
-    "loopzero-sdk": "0.24.1",
+    "loopzero-sdk": "0.24.2",
     "nodemailer": "11.1.0",
     "postal-mime": "4.3.0",
     "zod": "4.6.7"

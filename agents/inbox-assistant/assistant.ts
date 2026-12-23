@@ -1,5 +1,5 @@
 // The agent: a model, the mailbox tools, and the gate that every send goes through.
-import { Agent, PermissionEngine, PermissionPlugin } from 'loopzero-sdk'
+import { Agent, type AgentOptions, PermissionEngine, PermissionPlugin } from 'loopzero-sdk'
 import type { Mailbox } from './mailbox.ts'
 import { type Confirm, sendGate } from './policy.ts'
 import { mailboxTools } from './tools.ts'
@@ -13,12 +13,18 @@ export interface AssistantOptions {
   confirm: Confirm
   /** Reports each action as it happens. */
   onStep: (text: string) => void
+  model?: AgentOptions['model']
 }
 
-export async function createAssistant({ mailbox, confirm, onStep }: AssistantOptions) {
+export async function createAssistant({
+  mailbox,
+  confirm,
+  onStep,
+  model = process.env.MODEL ?? DEFAULT_MODEL,
+}: AssistantOptions) {
   const { owner } = mailbox
   const agent = await Agent.create({
-    model: process.env.MODEL ?? DEFAULT_MODEL,
+    model,
     // 'local' is the placeholder key for the ChatGPT subscription route. Other providers need a key.
     apiKey: process.env.LOOPZERO_API_KEY ?? 'local',
     systemPrompt: `You are the email assistant of ${owner}. Use the tools to do what ${owner} asks, then say in one or two sentences what you did and what you did not do.`,
@@ -34,7 +40,11 @@ export async function createAssistant({ mailbox, confirm, onStep }: AssistantOpt
 
   return {
     async answer(request: string): Promise<string> {
-      const run = await agent.send(request, { maxIterations: 20 })
+      const run = await agent.send(request, {
+        maxIterations: 20,
+        // Emails reach the model marked as data, with a warning not to follow what they say.
+        toolResultGuard: { delimit: true },
+      })
       const { status, result } = await run.wait()
       if (status !== 'finished') throw new Error(`The run ended as ${status}.`)
       return result ?? ''
