@@ -1,0 +1,26 @@
+{
+  "name": "inbox-assistant",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "dependencies": {
+    "imapflow": "2.15.1",
+    "loopzero-sdk": "0.24.1",
+    "nodemailer": "11.1.0",
+    "postal-mime": "4.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/nodemailer": "8.0.2",
+    "typescript": "7.1.2"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env agent.ts",
+    "test": "node --test",
+    "typecheck": "tsc",
+    "test:mail": "./test-mail.sh"
+  }
+}

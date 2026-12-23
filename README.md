@@ -1,6 +1,18 @@
 # agent-experiments
 
-Small, measured experiments on how AI agents behave, each with the code, the tasks and the raw results, so anyone can rerun them.
+AI agents in TypeScript you can clone and run, and the measured experiments behind how they are built.
+
+## Agents to run
+
+Each one is a small project that does one job. Run it as it is, then change it into your own.
+
+| Agent | What it does | The part worth copying |
+|---|---|---|
+| [inbox-assistant](agents/inbox-assistant) | Reads, answers, forwards and archives your email from the terminal | It cannot write to a stranger unless you say yes, whatever an email tells it |
+
+## Experiments
+
+Small and measured, each with the code, the tasks and the raw results, so anyone can rerun them.
 
 | Folder | Question | Post |
 |---|---|---|
@@ -13,7 +25,7 @@ Small, measured experiments on how AI agents behave, each with the code, the tas
 | [t7-pipeline-handoffs](t7-pipeline-handoffs) | What gets lost between pipeline steps? | The total was right. The customer was gone. (coming soon) |
 | [t3-tool-routing](t3-tool-routing) | How should an agent reach 96 similar tools? | Tool search cut tokens by 75%. Failures doubled. (coming soon) |
 
-The experiments run on [LoopZero](https://github.com/getloopscale/loopzero), an open source TypeScript framework for agent apps that I maintain.
+The agents and the experiments run on [LoopZero](https://github.com/getloopscale/loopzero), an open source TypeScript framework for agent apps that I maintain.
 
 ## License
 
