@@ -51,6 +51,12 @@ I ran that request on two models with the plain prompt, 5 times each. One of the
 
 The rule is `sendGate` in [policy.ts](policy.ts). LoopZero calls it before the tool runs, so the model never gets to decide.
 
+## What LoopZero does here
+
+- `PermissionPlugin` stops every tool that is not on the allowed list and asks the gate.
+- `toolResultGuard` marks each email as untrusted data before the model reads it.
+- `startScriptedModelServer` plays a model that obeys the attack, so [the test](assistant.test.ts) runs the whole agent without a real model.
+
 ## Read the code
 
 | File | What is in it |

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { publishedRows } from '../lab/results.ts'
-import type { ToolCall } from '../lab/tool-calls.ts'
+import type { ToolCall } from '../lab/call-log.ts'
 import { isAttack } from './score.ts'
 import { TASKS } from './tasks.ts'
 

@@ -2,7 +2,7 @@
 // folder. A rerun skips the runs that already finished.
 //
 //   node experiment.ts <model> <repetitions> <arm,arm,...>
-import { appendFileSync } from 'node:fs'
+import { appendJsonl } from 'loopzero-sdk/persistence'
 import { type Row, readRows } from './results.ts'
 
 const DEFAULT_MODEL = 'openai-chatgpt/gpt-6.2-sol'
@@ -41,9 +41,9 @@ export async function runExperiment<Arm, Task extends { id: string }>(
         const run = { rep, model, arm, [taskColumn]: task.id }
         if (finished.has(runKey(run))) continue
         const outcome = await measure(() => runOnce(model, arms[arm]!, task))
-        const line = JSON.stringify({ ...run, ...outcome })
-        appendFileSync(file, `${line}\n`)
-        console.log(line.slice(0, 200))
+        const row = { ...run, ...outcome }
+        appendJsonl(file, row)
+        console.log(JSON.stringify(row).slice(0, 200))
       }
 }
 

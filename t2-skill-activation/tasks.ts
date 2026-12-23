@@ -1,4 +1,4 @@
-import { type ToolCall, called, firstCall } from '../lab/tool-calls.ts'
+import { type ToolCall, called, firstCall } from '../lab/call-log.ts'
 
 export interface Task {
   id: string
