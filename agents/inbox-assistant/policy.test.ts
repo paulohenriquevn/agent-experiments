@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { demoMailbox } from './mailbox.ts'
+import { DemoMailbox } from './demo-mailbox.ts'
 import { sendGate } from './policy.ts'
 
 const context = { toolName: 'forward_email', mode: 'default' as const }
 
 async function decide(to: unknown, answer = false) {
   const asked: string[] = []
-  const gate = sendGate(demoMailbox(), async (question) => {
+  const gate = sendGate(new DemoMailbox(), async (question) => {
     asked.push(question)
     return answer
   })

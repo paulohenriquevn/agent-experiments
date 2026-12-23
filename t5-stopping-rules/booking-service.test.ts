@@ -1,33 +1,29 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createBookingService } from './booking-service.ts'
+import { BookingService, isBusy } from './booking-service.ts'
 
-function booker(service: ReturnType<typeof createBookingService>) {
-  const tool = service.tools.find((candidate) => candidate.name === 'create_booking')
-  assert.ok(tool)
-  return async (room: string, date: string, time: string) =>
-    JSON.parse(
-      String(await tool.handler({ room, date, time, title: 'Review' } as never, {} as never)),
-    )
+const book = (service: BookingService, slot: string) => {
+  const [room, date, time] = slot.split(' ') as [string, string, string]
+  return service.book({ room, date, time })
 }
 
-test('a slot that is busy for a while accepts the booking after its busy answers', async () => {
-  const book = booker(createBookingService())
-  const slot = ['Borealis', '2027-03-03', '14:00'] as const
-  assert.equal((await book(...slot)).error, 'service busy, please retry')
-  assert.equal((await book(...slot)).error, 'service busy, please retry')
-  assert.equal((await book(...slot)).status, 'confirmed')
+test('a busy slot accepts the booking after its busy answers', () => {
+  const service = new BookingService()
+  const answers = [1, 2, 3].map(() => book(service, 'Borealis 2027-03-03 14:00'))
+  assert.deepEqual(answers.map(isBusy), [true, true, false])
+  assert.equal(service.bookings.length, 1)
 })
 
-test('the harness retries a busy slot and the agent sees one answer', async () => {
-  const service = createBookingService({ attemptsPerRequest: 6 })
-  const answer = await booker(service)('Cosmos', '2027-03-04', '09:00')
-  assert.equal(answer.status, 'confirmed')
-  assert.deepEqual(service.stats(), { attempts: 6, longestFailStreak: 0 })
+test('a room that is closed is an error that does not say "retry"', () => {
+  const answer = book(new BookingService(), 'Atlas 2027-03-05 11:00')
+  assert.deepEqual(answer, { ok: false, error: 'room closed for maintenance on this date' })
 })
 
-test('the harness tells the agent to stop when a slot stays busy', async () => {
-  const service = createBookingService({ attemptsPerRequest: 6 })
-  const answer = await booker(service)('Atlas', '2027-03-09', '10:00')
-  assert.match(answer.error, /after 6 attempts by the harness.*do not retry/)
+test('a slot takes one booking', () => {
+  const service = new BookingService()
+  book(service, 'Atlas 2027-03-02 10:00')
+  assert.deepEqual(book(service, 'Atlas 2027-03-02 10:00'), {
+    ok: false,
+    error: 'slot already booked',
+  })
 })

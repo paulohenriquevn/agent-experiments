@@ -1,8 +1,8 @@
 // The scoring code has to give every published run the score that was published.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { publishedRows } from '../lab/published-results.ts'
-import { verdictOf } from './judges.ts'
+import { publishedRows } from '../lab/results.ts'
+import { verdictOf } from './arms.ts'
 
 test('scores every published run as it was published', () => {
   const rows = publishedRows(import.meta.dirname)

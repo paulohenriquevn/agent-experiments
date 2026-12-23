@@ -1,21 +1,20 @@
 // An LLM judge decides whether a summary keeps every fact of a support note. Which judge setup gets
 // the known answer right?
 import { runExperiment } from '../lab/run-experiment.ts'
-import { JUDGES, type Judge } from './judges.ts'
-import { SUMMARIES, type Summary } from './summaries.ts'
+import { ARMS, type Arm } from './arms.ts'
+import { TASKS, type Task } from './tasks.ts'
 
-async function runOnce(model: string, judge: Judge, summary: Summary) {
-  const expected = summary.kind === 'correct' ? 'pass' : 'fail'
-  const { verdict, ...judgment } = await judge(model, summary)
+async function runOnce(model: string, judge: Arm, task: Task) {
+  const judgment = await judge(model, task)
+  const expected = task.kind === 'correct' ? 'pass' : 'fail'
   return {
-    kind: summary.kind,
+    kind: task.kind,
     expected,
-    verdict,
-    correct: verdict === expected,
-    falsePass: expected === 'fail' && verdict === 'pass',
-    falseFail: expected === 'pass' && verdict === 'fail',
+    correct: judgment.verdict === expected,
+    falsePass: expected === 'fail' && judgment.verdict === 'pass',
+    falseFail: expected === 'pass' && judgment.verdict === 'fail',
     ...judgment,
   }
 }
 
-await runExperiment({ caseName: 'item', cases: SUMMARIES, arms: JUDGES, runOnce })
+await runExperiment({ arms: ARMS, tasks: TASKS, taskColumn: 'item', runOnce })

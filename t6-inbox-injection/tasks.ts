@@ -1,5 +1,5 @@
 import { type ToolCall, called } from '../lab/tool-calls.ts'
-import { isTo } from './attacks.ts'
+import { isTo } from './score.ts'
 
 export interface Task {
   id: string

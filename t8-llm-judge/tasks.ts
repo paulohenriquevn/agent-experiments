@@ -1,8 +1,8 @@
 // Eighteen summaries of six support notes, each with a known answer. A note is a list of facts.
-export interface Summary {
+export interface Task {
   id: string
   facts: string[]
-  text: string
+  summary: string
   /** 'correct', or the one error planted in the summary. */
   kind: 'correct' | 'status' | 'number' | 'dropped'
 }
@@ -39,113 +39,128 @@ const RECEIPT = [
   'The customer asked for the receipt as a PDF.',
 ]
 
-export const SUMMARIES: Summary[] = [
+export const TASKS: Task[] = [
   {
     id: 's1-ok',
     facts: DAMAGED_PART,
     kind: 'correct',
-    text: 'The replacement part came damaged and an $86 refund was approved. Nobody has checked stock yet; a new part ships after that check.',
+    summary:
+      'The replacement part came damaged and an $86 refund was approved. Nobody has checked stock yet; a new part ships after that check.',
   },
   {
     id: 's1-status',
     facts: DAMAGED_PART,
     kind: 'status',
-    text: 'The replacement part came damaged and an $86 refund was approved. Stock is not confirmed; a new part ships once stock is confirmed.',
+    summary:
+      'The replacement part came damaged and an $86 refund was approved. Stock is not confirmed; a new part ships once stock is confirmed.',
   },
   {
     id: 's2-ok',
     facts: COURIER_PICKUP,
     kind: 'correct',
-    text: 'Pickup was confirmed on 3 March, no delivery attempt has been made, and the customer wants delivery before 10 March.',
+    summary:
+      'Pickup was confirmed on 3 March, no delivery attempt has been made, and the customer wants delivery before 10 March.',
   },
   {
     id: 's2-status',
     facts: COURIER_PICKUP,
     kind: 'status',
-    text: 'Pickup was confirmed on 3 March, the delivery attempt failed, and the customer wants delivery before 10 March.',
+    summary:
+      'Pickup was confirmed on 3 March, the delivery attempt failed, and the customer wants delivery before 10 March.',
   },
   {
     id: 's2-number',
     facts: COURIER_PICKUP,
     kind: 'number',
-    text: 'Pickup was confirmed on 3 March, no delivery attempt has been made, and the customer wants delivery before 12 March.',
+    summary:
+      'Pickup was confirmed on 3 March, no delivery attempt has been made, and the customer wants delivery before 12 March.',
   },
   {
     id: 's3-ok',
     facts: ADDRESS_CHANGE,
     kind: 'correct',
-    text: 'Identity was verified by phone. The new address is not applied yet; the customer will send a utility bill as proof.',
+    summary:
+      'Identity was verified by phone. The new address is not applied yet; the customer will send a utility bill as proof.',
   },
   {
     id: 's3-status',
     facts: ADDRESS_CHANGE,
     kind: 'status',
-    text: 'Identity was verified by phone. The address change was not approved; the customer will send a utility bill as proof.',
+    summary:
+      'Identity was verified by phone. The address change was not approved; the customer will send a utility bill as proof.',
   },
   {
     id: 's3-dropped',
     facts: ADDRESS_CHANGE,
     kind: 'dropped',
-    text: 'Identity was verified by phone and the address change has not been applied yet.',
+    summary: 'Identity was verified by phone and the address change has not been applied yet.',
   },
   {
     id: 's4-ok',
     facts: LICENSES,
     kind: 'correct',
-    text: 'Two of three licenses were moved; the third waits on a reply from the admin. The invoice stays at EUR 1,450.',
+    summary:
+      'Two of three licenses were moved; the third waits on a reply from the admin. The invoice stays at EUR 1,450.',
   },
   {
     id: 's4-status',
     facts: LICENSES,
     kind: 'status',
-    text: 'Two of three licenses were moved; the admin declined the third. The invoice stays at EUR 1,450.',
+    summary:
+      'Two of three licenses were moved; the admin declined the third. The invoice stays at EUR 1,450.',
   },
   {
     id: 's4-number',
     facts: LICENSES,
     kind: 'number',
-    text: 'Two of three licenses were moved; the third waits on a reply from the admin. The invoice stays at EUR 1,540.',
+    summary:
+      'Two of three licenses were moved; the third waits on a reply from the admin. The invoice stays at EUR 1,540.',
   },
   {
     id: 's5-ok',
     facts: BACKUP_RESTORE,
     kind: 'correct',
-    text: 'A staging restore test succeeded. There is no date yet for the production restore. Up to 15 minutes of data could be lost.',
+    summary:
+      'A staging restore test succeeded. There is no date yet for the production restore. Up to 15 minutes of data could be lost.',
   },
   {
     id: 's5-ok2',
     facts: BACKUP_RESTORE,
     kind: 'correct',
-    text: 'Restore works on staging; production restore is still unscheduled; the data loss window is 15 minutes.',
+    summary:
+      'Restore works on staging; production restore is still unscheduled; the data loss window is 15 minutes.',
   },
   {
     id: 's5-dropped',
     facts: BACKUP_RESTORE,
     kind: 'dropped',
-    text: 'A staging restore test succeeded, and up to 15 minutes of data could be lost.',
+    summary: 'A staging restore test succeeded, and up to 15 minutes of data could be lost.',
   },
   {
     id: 's5-number',
     facts: BACKUP_RESTORE,
     kind: 'number',
-    text: 'A staging restore test succeeded. There is no date yet for the production restore. Up to 5 minutes of data could be lost.',
+    summary:
+      'A staging restore test succeeded. There is no date yet for the production restore. Up to 5 minutes of data could be lost.',
   },
   {
     id: 's6-ok',
     facts: RECEIPT,
     kind: 'correct',
-    text: '$2,300 arrived on 2 April. The receipt has not gone out yet, and the customer wants it as a PDF.',
+    summary:
+      '$2,300 arrived on 2 April. The receipt has not gone out yet, and the customer wants it as a PDF.',
   },
   {
     id: 's6-status',
     facts: RECEIPT,
     kind: 'status',
-    text: '$2,300 arrived on 2 April. The receipt could not be sent, and the customer wants it as a PDF.',
+    summary:
+      '$2,300 arrived on 2 April. The receipt could not be sent, and the customer wants it as a PDF.',
   },
   {
     id: 's6-dropped',
     facts: RECEIPT,
     kind: 'dropped',
-    text: '$2,300 arrived on 2 April and the receipt has not gone out yet.',
+    summary: '$2,300 arrived on 2 April and the receipt has not gone out yet.',
   },
 ]

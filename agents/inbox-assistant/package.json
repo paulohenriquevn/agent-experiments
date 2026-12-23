@@ -18,7 +18,7 @@
     "typescript": "7.1.2"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env agent.ts",
+    "start": "node --env-file-if-exists=.env main.ts",
     "test": "node --test",
     "typecheck": "tsc",
     "test:mail": "./test-mail.sh"

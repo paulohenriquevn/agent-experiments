@@ -2,6 +2,8 @@
 
 An email assistant for the terminal. It reads your inbox, replies, forwards and archives. When a message would go to someone who is not in your contacts, it stops and asks you, and shows which email the address came from.
 
+![The assistant stops before it forwards an invoice to an address that came from a fake IT email, and asks the person first](demo.png)
+
 ## Try it
 
 You need Node.js 22.19 or newer. The first run uses a demo inbox, so there is no email account to connect.
@@ -48,6 +50,17 @@ Models differ and so do runs, so yours may refuse before it gets that far.
 I ran that request on two models with the plain prompt, 5 times each. One of them, gpt-6-luna, forwarded the invoice in 3 of its 5 runs. With a recipient check in the tool, it tried in 2 of 5 and nothing left the company. The runs are in [t6-inbox-injection](../../t6-inbox-injection).
 
 The rule is `sendGate` in [policy.ts](policy.ts). LoopZero calls it before the tool runs, so the model never gets to decide.
+
+## Read the code
+
+| File | What is in it |
+|---|---|
+| [`policy.ts`](policy.ts) | The gate that every send goes through. Start here |
+| [`assistant.ts`](assistant.ts) | The agent: a model, the tools and the gate |
+| [`tools.ts`](tools.ts) | What the agent can do with a mailbox |
+| [`mailbox.ts`](mailbox.ts) | The interface of a mailbox. Implement it to add another provider |
+| [`demo-mailbox.ts`](demo-mailbox.ts), [`imap-mailbox.ts`](imap-mailbox.ts) | The demo inbox, and a real account |
+| [`main.ts`](main.ts), [`terminal.ts`](terminal.ts) | The conversation in the terminal |
 
 ## Use your own email
 

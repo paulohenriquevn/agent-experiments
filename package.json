@@ -9,7 +9,8 @@
     "test": "node --test \"lab/*.test.ts\" \"t*/*.test.ts\"",
     "typecheck": "tsc",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "results": "node lab/show-results.ts"
   },
   "dependencies": {
     "loopzero-sdk": "0.18.0",
