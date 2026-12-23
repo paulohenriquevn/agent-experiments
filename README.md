@@ -70,14 +70,14 @@ Each run is one line in `results-<model>.jsonl`, in the folder you are in. If yo
 
 ## Read the code
 
-Every experiment has the same files. An *arm* is one of the setups being compared, and the *harness* is the code around the model.
+The experiments share the same layout. An *arm* is one of the setups being compared, and the *harness* is the code around the model.
 
 | File | What is in it |
 |---|---|
 | `experiment.ts` | One run, from the prompt to the score. Start here |
 | `arms.ts` | What is compared |
 | `tasks.ts` | What the agent is asked, and what counts as right |
-| `tools.ts` | The simulated system, as the agent sees it |
+| `tools.ts` | The simulated system, as the agent sees it (t7 and t8 use no tools) |
 | `results/` | Every published run |
 
 [`lab/`](lab) is what they share: [`run-experiment.ts`](lab/run-experiment.ts) runs every task on every arm, and [`agent.ts`](lab/agent.ts) is the only file there that sends a message to a model.
