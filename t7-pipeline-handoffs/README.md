@@ -6,7 +6,7 @@ A messy purchase-order email has to become an order record. **A chain of four ag
 
 ## What was compared
 
-| Arm | What the agent gets | Right: gpt-6.2-sol | gpt-6-luna |
+| Arm | What the agent gets | Right, gpt-6.2-sol | Right, gpt-6-luna |
 |---|---|---|---|
 | `chain-text` | Four steps; each one sees only the text of the step before | 57 of 60 | 6 of 60 |
 | `chain-contract` | The same steps; each output has to match a schema, with one retry | 59 of 60 | 60 of 60 |
@@ -58,6 +58,39 @@ node experiment.ts openai-chatgpt/gpt-6-luna 5
 <details>
 <summary>Full method, data fields and every limit</summary>
 
+![Bar chart of correct order records for each pipeline](figures/banner.png)
+
+A messy purchase-order email has to become an order record. **A chain of four agents that passed text along got 63 of 120 records right. One agent with the whole job got 119.** In most of the wrong records the total was right and the customer was gone. Checking each handoff against a schema also brought the chain to 119.
+
+## What was compared
+
+| Arm | What the agent gets | Right: gpt-6.2-sol | gpt-6-luna |
+|---|---|---|---|
+| `chain-text` | Four steps; each one sees only the text of the step before | 57 of 60 | 6 of 60 |
+| `chain-contract` | The same steps; each output has to match a schema, with one retry | 59 of 60 | 60 of 60 |
+| `single` | One request with all four instructions | 60 of 60 | 59 of 60 |
+| `single-check` | One request, and code checks the arithmetic and the tax | 60 of 60 | 60 of 60 |
+
+## The part to copy
+
+Start with one agent. If you need a chain, check what each step hands over.
+
+```ts
+const firstCheck = step.output.safeParse(parseJson(first.text))
+if (firstCheck.success)
+  return { ...withoutRetries(first), text: JSON.stringify(firstCheck.data) }
+```
+
+From [`arms.ts`](arms.ts).
+
+#### Every limit
+
+- Almost every failure came from gpt-6-luna in `chain-text`: 6 of 60, against 57 of 60 on gpt-6.2-sol.
+- No step after the first sees the email. A chain that passes it along may behave differently.
+
+<details>
+<summary>Full method, data fields and every limit</summary>
+
 Twelve purchase-order emails, written with number words, packs of units, decimal commas, mixed date formats and some text outside English, have to become one order record with ten fields: customer, country, SKU, quantity, unit price, currency, delivery date, subtotal, tax and total. Tax depends on the country. The expected record is computed in code from each case in `TASKS`.
 
 The job has four steps (extract, normalize, price, format), each with its own prompt in `STEPS`. Four arms:
@@ -91,5 +124,7 @@ One JSON object per line; the fields come from `runOnce` in `experiment.ts` and 
 Each step starts with one request with no tools (plus at most one retry in `chain-contract`), and in the chains each step after the first sees only the previous answer, never the email. A pipeline that passes the original input along, or uses a different model per step, may behave differently. `chain-contract` changes three things at once: a JSON-only instruction, schema validation with one retry, and passing a re-serialized object on. The schemas accept empty strings. The results cannot separate them.
 
 The emails, the tax table and the answers are mine, and twelve cases with five repetitions do not estimate a failure rate for another pipeline. Two models from one vendor, the arms always in the same order. Almost all failures come from gpt-6-luna in `chain-text`. The schema and arithmetic checks cannot see a misread quantity. The email for one wrong `chain-contract` record ordered "5 cases of CUP-S, 100 cups per case", the final record lists 5 units, and that record passes the schema and `recordProblems` when replayed.
+
+</details>
 
 </details>
