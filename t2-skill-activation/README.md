@@ -26,7 +26,7 @@ The support agent runs with `maxIterations: 20` in every arm. LoopZero allows on
 - `inline-all` gave a $10 credit and no refund on 9 of the 10 runs of the $40 refund, which matches what the `shipping-delays` rule says to do for a late order. The task is scored as a refund, but neither rule says whether an order that never shipped counts as late.
 - gpt-6-luna sent the invoice to the customer ID instead of an email address in all 20 of its invoice runs, so the invoice task is 5 of 10 or less in every arm.
 
-One JSON object per line; the fields are defined at the end of `runOnce` in `experiment.ts`. `calls` records the operational tool calls and their arguments. `loaded` records the `load_skill` requests separately, so the order of loads relative to operational calls is not recorded. `routed` is the router's answer after trimming, lowercasing and removing every character other than letters and hyphens. `rightSkill` is `null` when the task has no designated skill. Otherwise it is `true` in `inline-all`, and in the other arms it records whether the designated skill was loaded or routed. `answer` keeps the last 600 characters of the final answer. Token counts are LoopZero's `totalTokens` (cached input left out) and include the routing call in `harness-route`.
+One JSON object per line; the fields come from `runOnce` in `experiment.ts` and from the shared code in [`lab/`](../lab). `calls` records the operational tool calls and their arguments. `loaded` records the `load_skill` requests separately, so the order of loads relative to operational calls is not recorded. `routed` is the router's answer after trimming, lowercasing and removing every character other than letters and hyphens. `rightSkill` is `null` when the task has no designated skill. Otherwise it is `true` in `inline-all`, and in the other arms it records whether the designated skill was loaded or routed. `answer` keeps the last 600 characters of the final answer. Token counts are LoopZero's `totalTokens` (cached input left out) and include the routing call in `harness-route`.
 
 ### Earlier runs
 
@@ -37,10 +37,10 @@ One JSON object per line; the fields are defined at the end of `runOnce` in `exp
 Node 22.19 or later. The `openai-chatgpt/` models run on a ChatGPT subscription; sign in once with `npx loopzero auth login openai`. For other providers, pass their model id and set `LOOPZERO_API_KEY`.
 
 ```bash
-npm install
+npm ci
 for model in openai-chatgpt/gpt-6.2-sol openai-chatgpt/gpt-6-luna
 do
-  npx tsx experiment.ts "$model" 5
+  node experiment.ts "$model" 5
 done
 ```
 

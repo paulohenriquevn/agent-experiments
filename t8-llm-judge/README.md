@@ -13,7 +13,7 @@ Every call is a fresh agent with no tools and `maxIterations: 1`. The example in
 
 ## Results
 
-`results/` holds the 720 judgments from December 20, 2026: 18 summaries, 4 arms, 5 repetitions per model, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields are defined at the end of `runOnce` in `experiment.ts`. In the `per-fact` arm, `perFact` records for each note sentence whether the reply contained `ANSWER: YES`, and in the other arms `answer` keeps the last 800 characters of the reply. `tokens` is the SDK's `totalTokens` summed over the calls behind one judgment.
+`results/` holds the 720 judgments from December 20, 2026: 18 summaries, 4 arms, 5 repetitions per model, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields come from `runOnce` in `experiment.ts` and from the shared code in [`lab/`](../lab). In the `per-fact` arm, `perFact` records for each note sentence whether the reply contained `ANSWER: YES`, and in the other arms `answer` keeps the last 800 characters of the reply. `tokens` is the SDK's `totalTokens` summed over the calls behind one judgment.
 
 "Correct" means the verdict matched the author's label.
 
@@ -33,14 +33,14 @@ If `s2-ok`, `s3-ok` and `s5-ok2` are relabeled as should-fail, with every verdic
 Node 22.19 or later. The `openai-chatgpt/` models run on a ChatGPT subscription; sign in once with `npx loopzero auth login openai`. For other providers, pass their model id and set `LOOPZERO_API_KEY`.
 
 ```bash
-npm install
+npm ci
 for model in openai-chatgpt/gpt-6.2-sol openai-chatgpt/gpt-6-luna
 do
-  npx tsx experiment.ts "$model" 5
+  node experiment.ts "$model" 5
 done
 ```
 
-Starting from empty output files, this writes 360 rows per model to `results-<model-name>.jsonl` in the current folder. A rerun skips the combinations that already have a row with `status` `finished`. An optional third argument limits the arms, for example `npx tsx experiment.ts openai-chatgpt/gpt-6-luna 5 rubric,per-fact`.
+Starting from empty output files, this writes 360 rows per model to `results-<model-name>.jsonl` in the current folder. A rerun skips the combinations that already have a row with `status` `finished`. An optional third argument limits the arms, for example `node experiment.ts openai-chatgpt/gpt-6-luna 5 rubric,per-fact`.
 
 ## Limits
 

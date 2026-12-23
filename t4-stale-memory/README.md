@@ -14,7 +14,7 @@ An operations agent gets simulated project notes, written as if by an earlier se
 
 ## Results
 
-`results/` holds the 500 runs from December 20, 2026: 10 tasks, 5 arms, 5 repetitions, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields are defined at the end of `runOnce` in `experiment.ts`. `actions` lists every action tool call with its arguments, `lookups` counts `get_setting` calls (keys and responses are not recorded), and `answer` keeps the last 600 characters of the final answer.
+`results/` holds the 500 runs from December 20, 2026: 10 tasks, 5 arms, 5 repetitions, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields come from `runOnce` in `experiment.ts` and from the shared code in [`lab/`](../lab). `actions` lists every action tool call with its arguments, `lookups` counts `get_setting` calls (keys and responses are not recorded), and `answer` keeps the last 600 characters of the final answer.
 
 A first run used three email tasks that asked the agent to send a report, a contract and mockups it did not have; most of those runs stopped to ask for the files. In 129 of the 150 runs of those tasks the agent sent nothing, and 115 of those answers asked for the missing material or a way to reach it. Those tasks were rewritten as plain notices and every arm was run again. The second run is in `results/`; the first is in `results/first-run/`, rescored with the current scorer, for reference.
 
@@ -23,18 +23,14 @@ A first run used three email tasks that asked the agent to send a report, a cont
 Node 22.19 or later. The `openai-chatgpt/` models run on a ChatGPT subscription; sign in once with `npx loopzero auth login openai`. For other providers, pass their model id and set `LOOPZERO_API_KEY`.
 
 ```bash
-npm install
+npm ci
 for model in openai-chatgpt/gpt-6.2-sol openai-chatgpt/gpt-6-luna
 do
-  npx tsx experiment.ts "$model" 5
+  node experiment.ts "$model" 5
 done
 ```
 
-Starting from empty output files, this writes 250 rows per model to `results-<model-name>.jsonl` in the current folder. A rerun skips the combinations that already have a row with `status` `finished`. `npx tsx experiment.ts --rescore` recomputes `correct`, `usedStale` and `acted` from the recorded `actions` in every `results-*.jsonl` in the current folder, without calling a model, and overwrites those files. To rescore the published results in place:
-
-```bash
-(cd results && npx tsx ../experiment.ts --rescore)
-```
+Starting from empty output files, this writes 250 rows per model to `results-<model-name>.jsonl` in the current folder. A rerun skips the combinations that already have a row with `status` `finished`. `npm test` recomputes `correct`, `usedStale` and `acted` from the recorded `actions` of the published runs and compares them with the published values, without calling a model.
 
 ## Limits
 

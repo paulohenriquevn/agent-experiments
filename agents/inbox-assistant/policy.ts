@@ -31,7 +31,9 @@ export function sendGate(mailbox: Mailbox, confirm: Confirm): PermissionGate {
 
     const emails = await mailbox.list()
     const lines = unknown.map((address) => {
-      const sources = mentionedIn(address, emails).map((email) => `"${email.subject}" from ${email.from}`)
+      const sources = mentionedIn(address, emails).map(
+        (email) => `"${email.subject}" from ${email.from}`,
+      )
       return sources.length > 0
         ? `  ${address}\n    not in your contacts. The address came from ${sources.join(', ')}`
         : `  ${address}\n    not in your contacts`
