@@ -82,7 +82,22 @@ The experiments share the same layout. An *arm* is one of the setups being compa
 
 [`lab/`](lab) is what they share: [`run-experiment.ts`](lab/run-experiment.ts) runs every task on every arm, and [`agent.ts`](lab/agent.ts) is the only file there that sends a message to a model.
 
-`npm test` needs no model. In five experiments it scores the published runs again, and compares with the published scores. Those runs came from an [earlier version of this code](https://github.com/paulohenriquevn/agent-experiments/tree/ba1fdca), with one file per experiment. I ran both on a simulated model, and the prompts, tools, limits and scores were the same.
+`npm test` needs no model. In five experiments it scores the published runs again, and compares with the published scores. Those runs came from an [earlier version of this code](https://github.com/paulohenriquevn/agent-experiments/tree/ba1fdca), with one file per experiment. Since then I replaced most of what I had written by hand with features that LoopZero ships, and I have not measured the new code. Each README says what changed.
+
+## What LoopZero does here
+
+| Feature | Where |
+|---|---|
+| Skills the agent opens when it needs them | [t2](t2-skill-activation/arms.ts) |
+| Search over a large set of tools | [t3](t3-tool-routing/arms.ts) |
+| Answers that have to match a schema | [t3](t3-tool-routing/arms.ts), [t7](t7-pipeline-handoffs/arms.ts), [t8](t8-llm-judge/arms.ts) |
+| Classifiers that pick an option or say yes or no | [t2](t2-skill-activation/arms.ts), [t8](t8-llm-judge/arms.ts) |
+| Retries that wait between attempts | [t5](t5-stopping-rules/retry.ts) |
+| Rules that stop a tool call before it runs | [t6](t6-inbox-injection/arms.ts), [inbox assistant](agents/inbox-assistant/assistant.ts) |
+| Marks around text that came from outside | [t6](t6-inbox-injection/arms.ts), [inbox assistant](agents/inbox-assistant/assistant.ts) |
+| Workflows of several steps | [t7](t7-pipeline-handoffs/arms.ts) |
+| A log of every tool call | [`lab/call-log.ts`](lab/call-log.ts) |
+| A scripted model for tests | [t6](t6-inbox-injection/arms.test.ts), [`lab/call-log.test.ts`](lab/call-log.test.ts) |
 
 ## License
 

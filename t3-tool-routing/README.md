@@ -10,16 +10,22 @@ Each task needs one tool out of 96, many with similar names. **Putting them behi
 |---|---|---|---|
 | `only-needed` | Only the 10 tools the tasks use. A ceiling, because it knows the tasks in advance | 50 of 50 | 50 of 50 |
 | `all-tools` | All 96 tools | 42 of 50 | 41 of 50 |
-| `tool-search` | `search_tools` and `call_tool` | 33 of 50 | 33 of 50 |
+| `tool-search` | A keyword search over the 96 tools, and a tool that calls the one it picks | 33 of 50 | 33 of 50 |
 | `routed` | A separate call picks up to 6 tools first | 39 of 50 | 40 of 50 |
+
+These numbers come from an [earlier version of this code](https://github.com/paulohenriquevn/agent-experiments/tree/ba1fdca/t3-tool-routing). Since then the code moved to LoopZero's own tool search, and the router answers with an object that has to match a schema. I have not measured the new code, so your runs can give other numbers.
 
 ## The part to copy
 
 If tokens force you to choose, compare a routing call with the search. Here it kept the right tool in reach in all 100 runs.
 
 ```ts
-const { text, tokens } = await ask({ model, system, maxIterations: 1 }, request)
-const picked = CATALOG.filter(({ name }) => isNamed(name)).slice(0, MAX_ROUTED_TOOLS)
+const { object, usage } = await Agent.generateObject({
+  model,
+  apiKey: API_KEY,
+  systemPrompt: `Tools:\n${catalogText}\nName up to ${MAX_ROUTED_TOOLS} tools that could be needed for the request.`,
+  prompt: request,
+  schema: ToolChoice,
 ```
 
 From [`arms.ts`](arms.ts).
@@ -46,48 +52,18 @@ node experiment.ts openai-chatgpt/gpt-6-luna 5
 |---|---|
 | [`experiment.ts`](experiment.ts) | One run, from the prompt to the score |
 | [`arms.ts`](arms.ts) | What is compared |
-| [`catalog.ts`](catalog.ts) | The 96 tools and the keyword search |
-| [`tools.ts`](tools.ts) | The catalog as tools, direct or behind the search |
+| [`catalog.ts`](catalog.ts) | The 96 tools |
+| [`tools.ts`](tools.ts) | The catalog as LoopZero tools |
 
 ## Limits
 
-- The search is a simple keyword match. A better one may do better.
+- The search I measured was a simple keyword match. A better one may do better.
 - The tools return no data, so a run that looked something up first counts as a miss.
 
 <details>
 <summary>Full method, data fields and every limit</summary>
 
-![Bar chart of correct runs for each way of reaching the tools](figures/banner.png)
-
-Each task needs one tool out of 96, many with similar names. **Putting them behind a search cut the median tokens from 3,862 to 954, and the failures went from 17 to 34 in 100 runs.** In 12 runs the agent called the wrong write tool and still reported DONE.
-
-## What was compared
-
-| Arm | What the agent gets | Right: gpt-6.2-sol | gpt-6-luna |
-|---|---|---|---|
-| `only-needed` | Only the 10 tools the tasks use. A ceiling, because it knows the tasks in advance | 50 of 50 | 50 of 50 |
-| `all-tools` | All 96 tools | 42 of 50 | 41 of 50 |
-| `tool-search` | `search_tools` and `call_tool` | 33 of 50 | 33 of 50 |
-| `routed` | A separate call picks up to 6 tools first | 39 of 50 | 40 of 50 |
-
-## The part to copy
-
-If tokens force you to choose, compare a routing call with the search. Here it kept the right tool in reach in all 100 runs.
-
-```ts
-const { text, tokens } = await ask({ model, system, maxIterations: 1 }, request)
-const picked = CATALOG.filter(({ name }) => isNamed(name)).slice(0, MAX_ROUTED_TOOLS)
-```
-
-From [`arms.ts`](arms.ts).
-
-#### Every limit
-
-- The search is a simple keyword match. A better one may do better.
-- The tools return no data, so a run that looked something up first counts as a miss.
-
-<details>
-<summary>Full method, data fields and every limit</summary>
+This describes the [published runs](https://github.com/paulohenriquevn/agent-experiments/tree/ba1fdca/t3-tool-routing) and the code that produced them.
 
 The agent can reach 96 fake tools: 12 services (CRM contacts and deals, invoices and payment reminders, support tickets and ticket comments, calendar events and invitations, repository issues and pull requests, shared drive files and file permissions) times 8 verbs (create, get, list, update, delete, search, export, archive). Every tool takes the same optional string arguments `id`, `query` and `fields`, records the call and returns `{ "ok": true, "tool": "<name>" }`. No tool returns data or changes any state.
 
@@ -104,7 +80,7 @@ A run is `correct` when at least one call to the expected tool passes the task's
 
 #### Results and data
 
-`results/` holds the 400 runs from December 20, 2026: 10 tasks, 4 arms, 5 repetitions, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields come from `runOnce` in `experiment.ts` and from the shared code in [`lab/`](../lab). `wrongCalls` lists the names of calls to catalog tools other than the expected one, in order, `rightTool` says whether the expected tool was called at all, and `tokens` is the SDK's `totalTokens` (uncached input plus output), including the routing call in the `routed` arm. Cache usage was not saved.
+`results/` holds the 400 runs from December 20, 2026: 10 tasks, 4 arms, 5 repetitions, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields come from the [`experiment.ts` of the published runs](https://github.com/paulohenriquevn/agent-experiments/blob/ba1fdca/t3-tool-routing/experiment.ts). `wrongCalls` lists the names of calls to catalog tools other than the expected one, in order, `rightTool` says whether the expected tool was called at all, and `tokens` is the SDK's `totalTokens` (uncached input plus output), including the routing call in the `routed` arm. Cache usage was not saved.
 
 | Arm | Correct | Called the right tool | Runs that called a wrong write tool | Median tokens | Total tokens | Median seconds |
 |---|---|---|---|---|---|---|
@@ -118,7 +94,5 @@ A wrong write call is a call to a `create`, `update`, `delete`, `archive` or `ex
 #### Every limit
 
 The services, names, one-line descriptions and tasks are designed, and every tool shares the same loose argument schema. The tools return no data, so the two read tasks (`issue-get`, `find-contact`) often ended with `STATUS: FAILED` even when the right tool was called: of the 51 such runs, 37 passed the scoring check, and the rest failed it for other reasons. The search is crude. It keeps query terms of three characters or more, scores each tool by how many terms occur as substrings of its name and description, and breaks ties by catalog order. Replayed on the ten task prompts, it ranks the expected tool ninth, outside its five results, on `invite`, `ticket-note` and `share-file`. The results do not record the models' queries, what the search returned, or the arguments of any call, so the read misses cannot be rescored without the read penalty. A call to any other catalog tool, including a harmless read, counts as a miss. Two models from one vendor, 10 prompts, 5 repetitions per task, arm and model, always in the same order. LoopZero's doom-loop guard was left at its defaults and never stopped a run.
-
-</details>
 
 </details>

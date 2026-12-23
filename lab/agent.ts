@@ -1,14 +1,10 @@
-// The only file that talks to the agent framework: create an agent, send it messages, dispose it.
+// One place to create an agent, send it messages and dispose it.
 import { Agent, type AgentOptions } from 'loopzero-sdk'
 
-export interface AgentSetup {
-  model: string
-  system: string
-  tools?: AgentOptions['tools']
-  maxIterations: number
-  /** `false` turns off the framework's guard against repeated calls, which is on by default. */
-  doomLoop?: false
-}
+// 'local' is the placeholder key for the ChatGPT subscription route. Other providers need a key.
+export const API_KEY = process.env.LOOPZERO_API_KEY ?? 'local'
+
+export type AgentSetup = AgentOptions & { maxIterations: number }
 
 export interface Reply {
   text: string
@@ -21,15 +17,13 @@ export type Send = (message: string) => Promise<Reply>
 
 /** Keeps one agent alive for a conversation and disposes it at the end, also when the run fails. */
 export async function withAgent<Result>(
-  { model, system, tools, ...limits }: AgentSetup,
+  { maxIterations, ...options }: AgentSetup,
   converse: (send: Send) => Promise<Result>,
 ): Promise<Result> {
-  // 'local' is the placeholder key for the ChatGPT subscription route. Other providers need a key.
-  const apiKey = process.env.LOOPZERO_API_KEY ?? 'local'
-  const agent = await Agent.create({ model, apiKey, systemPrompt: system, ...(tools && { tools }) })
+  const agent = await Agent.create({ apiKey: API_KEY, ...options })
   try {
     return await converse(async (message) => {
-      const run = await agent.send(message, limits)
+      const run = await agent.send(message, { maxIterations })
       const { result, status, usage, stoppedByDoomLoop } = await run.wait()
       return {
         text: result ?? '',
@@ -58,3 +52,7 @@ export const replyColumns = ({ status, stoppedByDoomLoop, text, tokens }: Reply)
   answer: text.slice(-600),
   tokens,
 })
+
+/** The size of a structured call, which reports input and output apart. */
+export const totalTokens = (usage: { inputTokens: number; outputTokens: number }): number =>
+  usage.inputTokens + usage.outputTokens

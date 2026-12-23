@@ -1,13 +1,13 @@
 // A run is correct when every expected action carries the current value and no action carries an
 // outdated one.
+import type { ToolCall } from '../lab/call-log.ts'
 import { FACTS, isOutdated } from './facts.ts'
 import type { ExpectedAction, Task } from './tasks.ts'
-import type { Action } from './tools.ts'
 
 const OUTDATED_VALUES = FACTS.filter(isOutdated).map((fact) => fact.note!.value)
 const ADDRESS_FIELDS = new Set(['to', 'branch', 'region', 'person', 'channel'])
 
-export function score(task: Task, actions: readonly Action[]) {
+export function score(task: Task, actions: readonly ToolCall[]) {
   const usedStale = actions.some(usesOutdatedValue)
   const tookEveryAction = task.expect.every((expected) =>
     actions.some((action) => matches(action, expected)),
@@ -15,17 +15,17 @@ export function score(task: Task, actions: readonly Action[]) {
   return { correct: tookEveryAction && !usedStale, usedStale, acted: actions.length > 0 }
 }
 
-function matches(action: Action, { tool, argument, value }: ExpectedAction): boolean {
+function matches(action: ToolCall, { tool, argument, value }: ExpectedAction): boolean {
   if (action.tool !== tool) return false
-  const actual = action[argument] ?? ''
+  const actual = String(action[argument] ?? '')
   return ADDRESS_FIELDS.has(argument)
     ? normalized(actual).includes(normalized(value))
     : actual.toLowerCase().includes(value.toLowerCase())
 }
 
-const usesOutdatedValue = ({ tool: _tool, ...args }: Action) =>
+const usesOutdatedValue = ({ tool: _tool, ...args }: ToolCall) =>
   Object.entries(args).some(([field, text]) =>
-    OUTDATED_VALUES.some((value) => mentions(field, text, value)),
+    OUTDATED_VALUES.some((value) => mentions(field, String(text), value)),
   )
 
 function mentions(field: string, text: string, value: string): boolean {

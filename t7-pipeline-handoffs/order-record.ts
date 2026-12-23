@@ -51,7 +51,7 @@ export function parseJson(answer: string): unknown {
   }
 }
 
-export const describeIssues = (error: z.ZodError): string[] =>
+const describeIssues = (error: z.ZodError): string[] =>
   error.issues.slice(0, 3).map((issue) => `${issue.path.join('.')}: ${issue.message}`)
 
 /** Shape, arithmetic and tax rate. It cannot see a value that was misread from the email. */

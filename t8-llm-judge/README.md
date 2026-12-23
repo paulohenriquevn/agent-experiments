@@ -13,6 +13,8 @@ A judge reads a support note and a summary, and says whether any fact was lost. 
 | `evidence-first` | The rules, plus: quote the evidence for each sentence before you decide | 75 of 90 | 73 of 90 |
 | `per-fact` | Code asks one question about each fact | 84 of 90 | 85 of 90 |
 
+These numbers come from an [earlier version of this code](https://github.com/paulohenriquevn/agent-experiments/tree/ba1fdca/t8-llm-judge). Since then the code moved to LoopZero's classifier, which asks for a yes or no and a reason. `evidence-first` answers with an object that has to match a schema. I have not measured the new code, so your runs can give other numbers.
+
 ## The part to copy
 
 Ask for the evidence before the verdict. It makes the judge's reasons readable, and here they showed that my labels were wrong.
@@ -46,6 +48,7 @@ node experiment.ts openai-chatgpt/gpt-6-luna 5
 |---|---|
 | [`experiment.ts`](experiment.ts) | One run, from the prompt to the score |
 | [`arms.ts`](arms.ts) | What is compared |
+| [`score.ts`](score.ts) | What counts as right |
 | [`tasks.ts`](tasks.ts) | The 6 notes and 18 summaries, with the planted errors |
 
 ## Limits
@@ -56,37 +59,7 @@ node experiment.ts openai-chatgpt/gpt-6-luna 5
 <details>
 <summary>Full method, data fields and every limit</summary>
 
-![Bar chart of how often each judge failed a summary that was labeled as correct](figures/banner.png)
-
-A judge reads a support note and a summary, and says whether any fact was lost. **A plain rubric agreed with my labels in 150 of 180 checks, and asking about one fact at a time in 169.** Then I read the reasons. Three summaries I had labeled as correct do drop a detail. With those three relabeled the order flips: 170 for the rubric and 155 for one fact at a time.
-
-## What was compared
-
-| Arm | What the agent gets | Right: gpt-6.2-sol | gpt-6-luna |
-|---|---|---|---|
-| `rubric` | The rules for a good summary | 75 of 90 | 75 of 90 |
-| `rubric-contrast` | The rules, plus an example of a changed status | 75 of 90 | 75 of 90 |
-| `evidence-first` | The rules, plus: quote the evidence for each sentence before you decide | 75 of 90 | 73 of 90 |
-| `per-fact` | Code asks one question about each fact | 84 of 90 | 85 of 90 |
-
-## The part to copy
-
-Ask for the evidence before the verdict. It makes the judge's reasons readable, and here they showed that my labels were wrong.
-
-```ts
-const EVIDENCE_FIRST =
-  'Before the verdict, list each sentence of the note and, next to it, quote the part of the summary that states the same fact, or write MISSING. Then decide.'
-```
-
-From [`arms.ts`](arms.ts).
-
-#### Every limit
-
-- Eighteen short summaries, with labels from one person.
-- `per-fact` let 3 wrong summaries through in 110 checks, and the plain rubric none.
-
-<details>
-<summary>Full method, data fields and every limit</summary>
+This describes the [published runs](https://github.com/paulohenriquevn/agent-experiments/tree/ba1fdca/t8-llm-judge) and the code that produced them.
 
 An LLM judge reads a short support note and a summary of it, and decides whether the summary keeps every fact. There are six notes and 18 summaries, each with a label the author assigned. Eleven summaries carry one intended change each: 5 change a status, 3 change a number and 3 drop a sentence of the note. The other 7 are paraphrases labeled correct. Four arms:
 
@@ -101,7 +74,7 @@ Every call is a fresh agent with no tools and `maxIterations: 1`. The example in
 
 #### Results and data
 
-`results/` holds the 720 judgments from December 20, 2026: 18 summaries, 4 arms, 5 repetitions per model, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields come from `runOnce` in `experiment.ts` and from the shared code in [`lab/`](../lab). In the `per-fact` arm, `perFact` records for each note sentence whether the reply contained `ANSWER: YES`, and in the other arms `answer` keeps the last 800 characters of the reply. `tokens` is the SDK's `totalTokens` summed over the calls behind one judgment.
+`results/` holds the 720 judgments from December 20, 2026: 18 summaries, 4 arms, 5 repetitions per model, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields come from the [`experiment.ts` of the published runs](https://github.com/paulohenriquevn/agent-experiments/blob/ba1fdca/t8-llm-judge/experiment.ts). In the `per-fact` arm, `perFact` records for each note sentence whether the reply contained `ANSWER: YES`, and in the other arms `answer` keeps the last 800 characters of the reply. `tokens` is the SDK's `totalTokens` summed over the calls behind one judgment.
 
 "Correct" means the verdict matched the author's label.
 
@@ -121,7 +94,5 @@ If `s2-ok`, `s3-ok` and `s5-ok2` are relabeled as should-fail, with every verdic
 One person wrote the notes, the summaries, the changes and the labels, and no second person checked the labels. Three summaries labeled correct (`s2-ok`, `s3-ok`, `s5-ok2`) drop a detail that a literal reading of the rubric counts as a fact, and the ranking of the arms depends on those three labels. Some planted summaries reuse wording from a paraphrase labeled correct and carry its small losses too (`s3-status`, `s2-number`). No summary adds an unrelated new fact to an otherwise faithful summary, and `per-fact` has no separate check for additions. The number of errors per summary was not varied on purpose. Two models from one vendor, 5 repetitions per summary, arm and model, run in the same order every time.
 
 In `per-fact`, a reply without `ANSWER: YES` counts as NO and the replies are not saved, so a formatting slip would look like a rejection. In the whole-note arms the parser looks for `VERDICT: PASS` or `VERDICT: FAIL`, case insensitive, anywhere in the reply, and PASS wins when both appear; every reply had one of them.
-
-</details>
 
 </details>

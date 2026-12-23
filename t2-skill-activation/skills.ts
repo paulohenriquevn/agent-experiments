@@ -1,5 +1,5 @@
 // The skills of the support team. Eight of them hold a rule that no other text in the run mentions.
-export interface Skill {
+export interface SupportSkill {
   name: string
   /** What the skill contains. */
   what: string
@@ -8,7 +8,7 @@ export interface Skill {
   body: string
 }
 
-export const SKILLS: Skill[] = [
+export const SKILLS: SupportSkill[] = [
   {
     name: 'refunds',
     what: 'Refund policy and the refund tools.',
