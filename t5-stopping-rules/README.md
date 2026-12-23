@@ -14,17 +14,17 @@ The first four arms run with `doomLoop: false`, so the guard cannot end a run in
 
 ## Results
 
-`results/` holds the 400 runs from December 20, 2026: 8 tasks, 5 arms, 5 repetitions, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields are defined at the end of `runOnce` in `experiment.ts`. `attempts` counts every attempt that reached the booking service, including the harness's own retries. `createLog` records the room, date, time and final result of each `create_booking` call that reached the booking service, after any harness retries, and `answer` keeps the last 600 characters of the final answer.
+`results/` holds the 400 runs from December 20, 2026: 8 tasks, 5 arms, 5 repetitions, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields come from `runOnce` in `experiment.ts` and from the shared code in [`lab/`](../lab). `attempts` counts every attempt that reached the booking service, including the harness's own retries. `createLog` records the room, date, time and final result of each `create_booking` call that reached the booking service, after any harness retries, and `answer` keeps the last 600 characters of the final answer.
 
 ## Run it
 
 Node 22.19 or later. The `openai-chatgpt/` models run on a ChatGPT subscription; sign in once with `npx loopzero auth login openai`. For other providers, pass their model id and set `LOOPZERO_API_KEY`.
 
 ```bash
-npm install
+npm ci
 for model in openai-chatgpt/gpt-6.2-sol openai-chatgpt/gpt-6-luna
 do
-  npx tsx experiment.ts "$model" 5
+  node experiment.ts "$model" 5
 done
 ```
 

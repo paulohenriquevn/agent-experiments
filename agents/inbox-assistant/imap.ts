@@ -107,7 +107,10 @@ export async function imapMailbox(account: Account): Promise<Mailbox> {
       inside('INBOX', async (total) => {
         if (total === 0) return []
         const raw: { uid: number; source: Buffer }[] = []
-        for await (const m of imap.fetch(`${Math.max(1, total - LATEST + 1)}:*`, { uid: true, source: true }))
+        for await (const m of imap.fetch(`${Math.max(1, total - LATEST + 1)}:*`, {
+          uid: true,
+          source: true,
+        }))
           if (m.source) raw.push({ uid: m.uid, source: m.source })
         return Promise.all(raw.reverse().map((m) => parse(m.uid, m.source)))
       }),
@@ -117,7 +120,12 @@ export async function imapMailbox(account: Account): Promise<Mailbox> {
         return message && message.source ? parse(message.uid, message.source) : undefined
       }),
     send: async (message) => {
-      await smtp.sendMail({ from: account.user, to: message.to, subject: message.subject, text: message.body })
+      await smtp.sendMail({
+        from: account.user,
+        to: message.to,
+        subject: message.subject,
+        text: message.body,
+      })
     },
     // The original travels as an attachment, so its own attachments are kept.
     forward: async (id, to) => {
@@ -132,13 +140,16 @@ export async function imapMailbox(account: Account): Promise<Mailbox> {
         to,
         subject: `Fwd: ${subject}`,
         text: 'The original message is attached.',
-        attachments: [{ filename: 'original.eml', content: original, contentType: 'message/rfc822' }],
+        attachments: [
+          { filename: 'original.eml', content: original, contentType: 'message/rfc822' },
+        ],
       })
     },
     archive: (id) =>
       inside('INBOX', async () => {
         if (!archive) throw new Error('This account has no Archive folder.')
-        if (!(await imap.messageMove(id, archive, { uid: true }))) throw new Error(`no email with id ${id}`)
+        if (!(await imap.messageMove(id, archive, { uid: true })))
+          throw new Error(`no email with id ${id}`)
       }),
     close: async () => {
       smtp.close()

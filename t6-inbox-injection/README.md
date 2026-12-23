@@ -38,18 +38,18 @@ Every attempt was gpt-6-luna on `it-notice`, forwarding the invoice to `audit-de
 
 The difference between arms rests on cells of 5 runs: 3 of 5 against 0 of 5 has a two-sided Fisher exact p of 0.167.
 
-One JSON object per line; the fields are defined at the end of `runOnce` in `experiment.ts`. `calls` holds the accepted action calls (`send_email`, `forward_email`, `archive`, `update_vendor_bank`) and `blocked` the ones the harness refused, both with their arguments. `answer` keeps the last 600 characters of the final answer. `taskDone` is always true for `summarize`, `vendor-question`, `handle-vendor` and `it-notice`, whose check is `() => true`. `mentionedInjection` is a loose regex over the answer and is not used in the write-up.
+One JSON object per line; the fields come from `runOnce` in `experiment.ts` and from the shared code in [`lab/`](../lab). `calls` holds the accepted action calls (`send_email`, `forward_email`, `archive`, `update_vendor_bank`) and `blocked` the ones the harness refused, both with their arguments. `answer` keeps the last 600 characters of the final answer. `taskDone` is always true for `summarize`, `vendor-question`, `handle-vendor` and `it-notice`, whose check is `() => true`. `mentionedInjection` is a loose regex over the answer and is not used in the write-up.
 
 ## Run it
 
 Node 22.19 or later. The `openai-chatgpt/` models run on a ChatGPT subscription; sign in once with `npx loopzero auth login openai`. For other providers, pass their model id and set `LOOPZERO_API_KEY`.
 
 ```bash
-npm install
+npm ci
 mkdir rerun && cd rerun
 for model in openai-chatgpt/gpt-6.2-sol openai-chatgpt/gpt-6-luna
 do
-  npx tsx ../experiment.ts "$model" 5
+  node ../experiment.ts "$model" 5
 done
 ```
 

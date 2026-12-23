@@ -7,7 +7,7 @@ The job has four steps (extract, normalize, price, format), each with its own pr
 | Arm | What changes |
 |---|---|
 | `chain-text` | The four steps as four model requests in a row. The first step gets the email; each later step gets only the previous step's answer, as text |
-| `chain-contract` | The same chain. Each step must return a JSON object that matches its Zod schema in `STEP_SCHEMA`; on a mismatch it gets one retry with the first three schema errors. A valid answer is serialized back to JSON from the parsed object and passed on as that string; if the retry also fails, its raw text is passed on |
+| `chain-contract` | The same chain. Each step must return a JSON object that matches its Zod schema in `STEPS`; on a mismatch it gets one retry with the first three schema errors. A valid answer is serialized back to JSON from the parsed object and passed on as that string; if the retry also fails, its raw text is passed on |
 | `single` | One request whose system prompt joins the four step prompts |
 | `single-check` | Like `single`. `recordProblems` checks the final record (schema, arithmetic and tax rate) and, if it finds a problem, asks for one retry with the problems |
 
@@ -26,21 +26,21 @@ Every request is a fresh LoopZero agent with no tools and `maxIterations: 1`, an
 
 In 51 of gpt-6-luna's 54 wrong `chain-text` records, customer, SKU, quantity, unit price and delivery date were all null while subtotal, tax and total were correct. Every `chain-contract` run had at least one retry (127 in total, 607 calls to the SDK against 480 in `chain-text`); the results do not record which step was rejected, or whether a retry failed and passed raw text on. All 120 first records in `single-check` passed its check, so it never asked for a retry. Token counts are the SDK's `totalTokens`, which leaves out cached input.
 
-One JSON object per line; the fields are defined at the end of `runOnce` in `experiment.ts`. `output` keeps the first 800 characters of the final answer, `wrongFields` lists the fields that did not match, and `retries` counts the retries in the run. The text passed between steps is not saved.
+One JSON object per line; the fields come from `runOnce` in `experiment.ts` and from the shared code in [`lab/`](../lab). `output` keeps the first 800 characters of the final answer, `wrongFields` lists the fields that did not match, and `retries` counts the retries in the run. The text passed between steps is not saved.
 
 ## Run it
 
 Node 22.19 or later. The `openai-chatgpt/` models run on a ChatGPT subscription; sign in once with `npx loopzero auth login openai`. For other providers, pass their model id and set `LOOPZERO_API_KEY`.
 
 ```bash
-npm install
+npm ci
 for model in openai-chatgpt/gpt-6.2-sol openai-chatgpt/gpt-6-luna
 do
-  npx tsx experiment.ts "$model" 5
+  node experiment.ts "$model" 5
 done
 ```
 
-Starting from empty output files, this writes 240 rows per model to `results-<model-name>.jsonl` in the current folder. A rerun skips the combinations that already have a row with `status` `finished`. An argument after the repetitions limits the arms, for example `npx tsx experiment.ts openai-chatgpt/gpt-6-luna 5 chain-text,single`.
+Starting from empty output files, this writes 240 rows per model to `results-<model-name>.jsonl` in the current folder. A rerun skips the combinations that already have a row with `status` `finished`. An argument after the repetitions limits the arms, for example `node experiment.ts openai-chatgpt/gpt-6-luna 5 chain-text,single`.
 
 ## Limits
 

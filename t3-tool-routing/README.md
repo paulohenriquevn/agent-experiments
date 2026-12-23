@@ -2,7 +2,7 @@
 
 The agent can reach 96 fake tools: 12 services (CRM contacts and deals, invoices and payment reminders, support tickets and ticket comments, calendar events and invitations, repository issues and pull requests, shared drive files and file permissions) times 8 verbs (create, get, list, update, delete, search, export, archive). Every tool takes the same optional string arguments `id`, `query` and `fields`, records the call and returns `{ "ok": true, "tool": "<name>" }`. No tool returns data or changes any state.
 
-Ten tasks each need one specific tool, such as `invoice_reminder_create` for "Send a payment reminder for invoice INV-88" or `calendar_invite_create` for "Invite leo@acme.test to the existing event E-19". The tasks and their checks are in `TASKS` in `experiment.ts`. Four arms:
+Ten tasks each need one specific tool, such as `invoice_reminder_create` for "Send a payment reminder for invoice INV-88" or `calendar_invite_create` for "Invite leo@acme.test to the existing event E-19". The tasks and their checks are in `tasks.ts`. Four arms:
 
 | Arm | Tools the agent sees |
 |---|---|
@@ -15,7 +15,7 @@ A run is `correct` when at least one call to the expected tool passes the task's
 
 ## Results
 
-`results/` holds the 400 runs from December 20, 2026: 10 tasks, 4 arms, 5 repetitions, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields are defined at the end of `runOnce` in `experiment.ts`. `wrongCalls` lists the names of calls to catalog tools other than the expected one, in order, `rightTool` says whether the expected tool was called at all, and `tokens` is the SDK's `totalTokens` (uncached input plus output), including the routing call in the `routed` arm. Cache usage was not saved.
+`results/` holds the 400 runs from December 20, 2026: 10 tasks, 4 arms, 5 repetitions, on `openai-chatgpt/gpt-6.2-sol` and `openai-chatgpt/gpt-6-luna`. One JSON object per line; the fields come from `runOnce` in `experiment.ts` and from the shared code in [`lab/`](../lab). `wrongCalls` lists the names of calls to catalog tools other than the expected one, in order, `rightTool` says whether the expected tool was called at all, and `tokens` is the SDK's `totalTokens` (uncached input plus output), including the routing call in the `routed` arm. Cache usage was not saved.
 
 | Arm | Correct | Called the right tool | Runs that called a wrong write tool | Median tokens | Total tokens | Median seconds |
 |---|---|---|---|---|---|---|
@@ -31,14 +31,14 @@ A wrong write call is a call to a `create`, `update`, `delete`, `archive` or `ex
 Node 22.19 or later. The `openai-chatgpt/` models run on a ChatGPT subscription; sign in once with `npx loopzero auth login openai`. For other providers, pass their model id and set `LOOPZERO_API_KEY`.
 
 ```bash
-npm install
+npm ci
 for model in openai-chatgpt/gpt-6.2-sol openai-chatgpt/gpt-6-luna
 do
-  npx tsx experiment.ts "$model" 5
+  node experiment.ts "$model" 5
 done
 ```
 
-Starting from empty output files, this writes 200 rows per model to `results-<model-name>.jsonl` in the current folder. A rerun skips the combinations that already have a row with `status` `finished`. The output file name and the resume check use only the last part of the model id, so when you switch providers with a model of the same name, run in a separate folder. An optional fourth argument picks arms, for example `npx tsx experiment.ts openai-chatgpt/gpt-6-luna 5 all-tools,routed`.
+Starting from empty output files, this writes 200 rows per model to `results-<model-name>.jsonl` in the current folder. A rerun skips the combinations that already have a row with `status` `finished`. The output file name and the resume check use only the last part of the model id, so when you switch providers with a model of the same name, run in a separate folder. An optional fourth argument picks arms, for example `node experiment.ts openai-chatgpt/gpt-6-luna 5 all-tools,routed`.
 
 ## Limits
 
